@@ -356,7 +356,7 @@ def retrieve_and_answer_node(
         query=query
     )
 #------------------------------------------------------------
-        try:
+    try:
         response = call_llm_with_retry(prompt, call_llm)
         if not response.sources:
             response.sources = document_ids
