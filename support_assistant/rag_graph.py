@@ -1,6 +1,7 @@
 import os
 import glob
 from typing import List, TypedDict, Dict, Optional
+from pydantic import ValidationError
 
 import chromadb
 from chromadb.utils import embedding_functions
