@@ -153,11 +153,7 @@ LIMIT 5;
 
 ## Query Results
 
-The following outputs should be copied from the **latest execution of `data_pipeline.py`**.
-
-## Query Results
-
-## Query 1 — SELECT / WHERE / LIMIT
+### Query 1 — SELECT / WHERE / LIMIT
 
 ```text
 title                                                                  price_gbp  price_inr  rating
@@ -168,7 +164,7 @@ The Bachelor Girl's Guide to Murder (Herringford and Watts Mysteries #1) 52.30  
 The Silkworm (Cormoran Strike #2)                                       23.05    2431.78       5
 ```
 
-## Query 2 — ORDER BY / LIMIT
+### Query 2 — ORDER BY / LIMIT
 
 ```text
 title                                                                  price_inr  rating
@@ -179,7 +175,7 @@ The Past Never Ends                                                     5960.75 
 The Last Painting of Sara de Vos                                        5860.52       2
 ```
 
-## Query 3 — DISTINCT
+### Query 3 — DISTINCT
 
 ```text
 rating
@@ -190,7 +186,7 @@ rating
 5
 ```
 
-## Query 4 — BETWEEN / IN
+### Query 4 — BETWEEN / IN
 
 ```text
 title                                                                  price_gbp  rating
@@ -201,7 +197,7 @@ The Mysterious Affair at Styles (Hercule Poirot #1)                      24.80  
 The Silkworm (Cormoran Strike #2)                                       23.05       5
 ```
 
-## Query 5 — JOIN
+### Query 5 — JOIN
 
 ```text
 title                                                                  category_name      price_inr  rating
@@ -211,9 +207,6 @@ A Time of Torment (Charlie Parker #14)                                  Mystery 
 While You Were Mine                                                    Historical Fiction    4359.26       5
 The Red Tent                                                           Historical Fiction    3762.13       5
 ```
-
-##
-
 
 ## SQL vs Pandas Validation
 
