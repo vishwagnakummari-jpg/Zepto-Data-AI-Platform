@@ -325,20 +325,25 @@ def retrieve_and_answer_node(
         query=query
     )
 
-    # Optional real-LLM extension.
-    # The required graded path is MOCK_LLM mode.
-    answer = (
-        "Grounded response based on the retrieved "
-        "Zepto policy context."
-    )
+    MAX_RETRIES = 2  # retries after the first attempt
 
-    state["final_output"] = SupportResponse(
-        answer=answer,
-        sources=document_ids,
-        confidence=0.95
-    )
-
-    return state
+def call_llm_with_retry(prompt: str, llm_call) -> SupportResponse:
+    last_error = None
+    current_prompt = prompt
+    for attempt in range(MAX_RETRIES + 1):
+        raw = llm_call(current_prompt)
+        try:
+            return SupportResponse.model_validate_json(raw)
+        except ValidationError as e:
+            last_error = e
+            current_prompt = (
+                prompt
+                + "\n\nYour previous output failed schema validation: "
+                + str(e)
+                + "\nReturn ONLY valid JSON with keys: answer (str), "
+                  "sources (list of str), confidence (float 0-1)."
+            )
+    raise last_error
 
 
 # ============================================================
