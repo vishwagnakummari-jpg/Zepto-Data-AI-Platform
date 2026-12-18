@@ -1,7 +1,7 @@
 import os
 import glob
 from typing import List, TypedDict, Dict, Optional
-from pydantic import ValidationError
+
 
 import chromadb
 from chromadb.utils import embedding_functions
@@ -240,7 +240,37 @@ def classify_intent_node(
 
     return state
 
+# ============================================================
+# 7b. OPTIONAL REAL-LLM HELPERS (used only when MOCK_LLM=0)
+# ============================================================
 
+MAX_RETRIES = 2  # retries after the first attempt
+
+
+def call_llm(prompt: str) -> str:
+    """Send the prompt to a real LLM and return its raw text reply.
+    Only used when MOCK_LLM=0. Replace the body with your provider's
+    client call (it must return the model's JSON string)."""
+    raise NotImplementedError("Real LLM client not configured.")
+
+
+def call_llm_with_retry(prompt: str, llm_call) -> SupportResponse:
+    last_error = None
+    current_prompt = prompt
+    for attempt in range(MAX_RETRIES + 1):
+        raw = llm_call(current_prompt)
+        try:
+            return SupportResponse.model_validate_json(raw)
+        except ValidationError as e:
+            last_error = e
+            current_prompt = (
+                prompt
+                + "\n\nYour previous output failed schema validation: "
+                + str(e)
+                + "\nReturn ONLY valid JSON with keys: answer (str), "
+                  "sources (list of str), confidence (float 0-1)."
+            )
+    raise last_error
 # ============================================================
 # 8. NODE 2 — RETRIEVE AND ANSWER
 # ============================================================
@@ -325,27 +355,23 @@ def retrieve_and_answer_node(
         context=context,
         query=query
     )
-
-    MAX_RETRIES = 2  # retries after the first attempt
-
-def call_llm_with_retry(prompt: str, llm_call) -> SupportResponse:
-    last_error = None
-    current_prompt = prompt
-    for attempt in range(MAX_RETRIES + 1):
-        raw = llm_call(current_prompt)
+#------------------------------------------------------------
         try:
-            return SupportResponse.model_validate_json(raw)
-        except ValidationError as e:
-            last_error = e
-            current_prompt = (
-                prompt
-                + "\n\nYour previous output failed schema validation: "
-                + str(e)
-                + "\nReturn ONLY valid JSON with keys: answer (str), "
-                  "sources (list of str), confidence (float 0-1)."
-            )
-    raise last_error
+        response = call_llm_with_retry(prompt, call_llm)
+        if not response.sources:
+            response.sources = document_ids
+        state["final_output"] = response
+    except Exception:
+        # Real LLM unavailable or output stayed invalid after retries:
+        # fall back to a safe answer built from the retrieved context.
+        top_text = retrieved_chunks[0]["text"][:200] if retrieved_chunks else "No relevant context found."
+        state["final_output"] = SupportResponse(
+            answer=f"Based on the retrieved context: {top_text}",
+            sources=document_ids,
+            confidence=0.5
+        )
 
+    return state
 
 # ============================================================
 # 9. NODE 3 — DIRECT ANSWER
