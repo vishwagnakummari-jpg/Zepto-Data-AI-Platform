@@ -462,6 +462,9 @@ Predicted survival probability: 0.8610
 This verifies that the saved classification pipeline can be reloaded and used with raw feature values.
 
 ---
+pclass vs fare (r = −0.55): Strong negative. A higher class number (3rd) means a cheaper ticket, and first-class passengers paid far more. Because pclass is also negatively correlated with survival (−0.34) and fare positively (+0.26), wealthier first-class passengers were more likely to survive.
+
+sibsp vs parch (r = +0.42): Moderate positive. Passengers travelling with siblings or spouses often travelled with parents or children too, so these are family groups. Each has only a weak correlation with survival (−0.04 and +0.08), so family size alone does little to predict survival.
 
 ## Final Model Recommendation
 
