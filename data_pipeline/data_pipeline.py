@@ -116,7 +116,7 @@ def clean_and_transform_data(df):
     df["rating"] = df["rating"].astype(int)
 
     # C. Parse Availability into Boolean Integer (1 = In Stock, 0 = Out of Stock)
-    df["in_stock"] = df["availability_raw"].apply(lambda x: 1 if "In stock" in str(x) else 0)
+    df["in_stock"] = df["availability_raw"].apply(lambda x: "In stock" in str(x)).astype(bool)
 
     # D. Compute price_inr using required fixed baseline conversion (1 GBP = 105.50 INR)
     df["price_inr"] = (df["price_gbp"] * GBP_TO_INR).round(2)
