@@ -245,7 +245,7 @@ Class 1: 439
 | SMOTE | 0.7463 | 0.7246 | 0.7353 |
 
 The complete imbalance analysis is implemented in `02_modeling.ipynb`.
-
+Conclusion: Baseline had the highest precision (0.80) and F1 (0.744) but the lowest recall (0.696). Balanced class weights and SMOTE gave identical results (precision 0.746, recall 0.725, F1 0.735). They traded about 5 points of precision for 3 points of recall. Here the baseline gives the best F1 and the resampling strategies give the best recall. If missing a survivor is costlier than a false alarm, prefer class weights, because they are simpler than SMOTE and score the same. Otherwise baseline is the best overall. The identical numbers likely reflect a small test set, so the differences are within noise.
 ---
 
 ## Random Forest Hyperparameter Tuning
